@@ -14,6 +14,7 @@
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-C9A227?style=flat-square">
   <img alt="Go 1.21+" src="https://img.shields.io/badge/Go-1.21%2B-C9A227?style=flat-square">
   <img alt="Keine Abhängigkeiten" src="https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-C9A227?style=flat-square">
+  <a href="https://github.com/lamin-16/schlussstrich/actions"><img alt="Tests" src="https://github.com/lamin-16/schlussstrich/actions/workflows/tests.yml/badge.svg"></a>
 </p>
 
 <p align="center">
