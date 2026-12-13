@@ -93,6 +93,8 @@ cd go && go build -o schlussstrich .
 | `pruefen` | Broker ohne Quellenangabe auflisten (`import --streng` überspringt sie) |
 | `auskunft` | Auskunftsersuchen nach Art. 15 DSGVO (nur Region eu, Probelauf ohne `--echt`) |
 | `register DATEI` | Importiert die CSV des kalifornischen Broker-Registers (Region us-ca, Quelle: offizielles Register) |
+| `pruefkette` | Prüft per Hash-Kette, ob der Verlauf unverändert ist |
+| `beschwerde BROKER` | Entwurf einer Beschwerde nach Art. 77 DSGVO aus dem Protokoll (nur Region eu) |
 | `nachfassen` | Erinnerung an Broker mit abgelaufener Frist |
 | `antworten --imap HOST` | Postfach prüfen und Antworten markieren |
 
@@ -163,3 +165,9 @@ MIT, siehe [LICENSE](LICENSE).
 ## Hinweis zu Region us-ca
 
 Die Briefe der Region `us-ca` berufen sich auf kalifornisches Recht (CCPA/CPRA). Nutze sie nur, wenn du in Kalifornien lebst. Kalifornier können außerdem den offiziellen Dienst DROP verwenden. Für andere Länder gilt das jeweilige Recht, siehe Tabelle oben.
+
+## Beweissicherung
+
+Jeder gesendete Brief wird mit einer SHA-256-Prüfsumme ins Protokoll geschrieben, und jeder Eintrag ist mit dem vorherigen verkettet. `pruefkette` zeigt, ob etwas nachträglich geändert oder gelöscht wurde. `beschwerde BROKER` erzeugt aus dem Protokoll den Entwurf einer Beschwerde bei der Aufsichtsbehörde.
+
+Grenzen: Die Kette entdeckt Veränderungen, ist aber kein gerichtsfester Beweis. Wer die Datenbank besitzt, kann die Kette neu berechnen. Schick dir den letzten Hash per E-Mail, dann verankert der Zeitstempel deines Anbieters den Stand. Der Beschwerdeentwurf ersetzt keine Rechtsberatung.

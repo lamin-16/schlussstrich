@@ -4,7 +4,7 @@
 Alles bleibt auf deinem Rechner: Profil, Broker-Liste, Verlauf (SQLite).
 Befehle: init | import | vorschau | senden | status | nachfassen | export | antworten
 """
-import argparse, csv, html, json, os, smtplib, sqlite3, ssl, sys, time, imaplib, email
+import argparse, csv, hashlib, html, json, os, smtplib, sqlite3, ssl, sys, time, imaplib, email
 from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 from pathlib import Path
@@ -78,7 +78,24 @@ def db():
         pass
     c.execute("""CREATE TABLE IF NOT EXISTS log(
         id INTEGER PRIMARY KEY, broker TEXT, art TEXT, am TEXT, frist TEXT, antwort TEXT)""")
+    for spalte in ("inhalt_hash", "kette"):
+        try:
+            c.execute(f"ALTER TABLE log ADD COLUMN {spalte} TEXT")
+        except sqlite3.OperationalError:
+            pass
     return c
+
+def _kette(prev, broker, art, am, frist, inhalt):
+    roh = "|".join([prev or "", broker, art, am, frist, inhalt])
+    return hashlib.sha256(roh.encode("utf-8")).hexdigest()
+
+def protokolliere(c, broker, art, am, frist, betreff, text):
+    """Schreibt einen Log-Eintrag und verkettet ihn per SHA-256 mit dem vorherigen."""
+    inhalt = hashlib.sha256((betreff + "\n" + text).encode("utf-8")).hexdigest()
+    row = c.execute("SELECT kette FROM log WHERE kette IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    prev = row[0] if row else ""
+    c.execute("INSERT INTO log(broker,art,am,frist,inhalt_hash,kette) VALUES(?,?,?,?,?,?)",
+              (broker, art, am, frist, inhalt, _kette(prev, broker, art, am, frist, inhalt)))
 
 def lade_profil():
     if not PROFIL.exists():
@@ -158,9 +175,8 @@ def cmd_senden(a):
             m["Subject"] = subj; m.set_content(body)
             try: srv.send_message(m)
             except Exception as e: print("FEHLER", b["name"], e); continue
-            c.execute("INSERT INTO log(broker,art,am,frist) VALUES(?,?,?,?)",
-                      (b["name"], "erstanfrage", date.today().isoformat(),
-                       (date.today() + timedelta(days=frist)).isoformat()))
+            protokolliere(c, b["name"], "erstanfrage", date.today().isoformat(),
+                          (date.today() + timedelta(days=frist)).isoformat(), subj, body)
             c.commit(); time.sleep(a.pause)
         print(("gesendet  " if srv else "würde senden ") + b["name"])
     if srv: srv.quit()
@@ -196,9 +212,8 @@ def cmd_auskunft(a):
             m["Subject"] = subj; m.set_content(body)
             try: srv.send_message(m)
             except Exception as e: print("FEHLER", b["name"], e); continue
-            c.execute("INSERT INTO log(broker,art,am,frist) VALUES(?,?,?,?)",
-                      (b["name"], "auskunft", date.today().isoformat(),
-                       (date.today() + timedelta(days=frist)).isoformat()))
+            protokolliere(c, b["name"], "auskunft", date.today().isoformat(),
+                          (date.today() + timedelta(days=frist)).isoformat(), subj, body)
             c.commit(); time.sleep(a.pause)
         print(("gesendet  " if srv else "würde senden ") + b["name"])
     if srv: srv.quit()
@@ -233,6 +248,68 @@ def cmd_register(a):
             if n <= 3 and cur.rowcount: print(f"  Beispiel: {name} <{m.group(0)}>")
     c.commit(); print(f"{n} Broker aus dem Register importiert (Region us-ca, Quelle: {a.quelle}).")
 
+def cmd_pruefkette(a):
+    """Prüft, ob der Verlauf seit dem Schreiben unverändert ist (Hash-Kette)."""
+    c = db(); prev = ""; n = 0
+    for id_, broker, art, am, frist, inhalt, kette in c.execute(
+            "SELECT id,broker,art,am,frist,inhalt_hash,kette FROM log WHERE kette IS NOT NULL ORDER BY id"):
+        if _kette(prev, broker, art, am, frist, inhalt) != kette:
+            sys.exit(f"Kette unterbrochen bei Eintrag {id_} ({broker}, {art}): der Verlauf wurde verändert.")
+        prev = kette; n += 1
+    print(f"Kette intakt: {n} Einträge. Letzter Hash: {prev or '-'}")
+    if prev: print("Tipp: Schick dir diesen Hash per E-Mail. Der Zeitstempel deines Anbieters verankert den Stand.")
+
+ARTEN = {"erstanfrage": "Löschungsverlangen (Art. 17 DSGVO)", "auskunft": "Auskunftsersuchen (Art. 15 DSGVO)",
+         "nachfassen": "Erinnerung"}
+
+def cmd_beschwerde(a):
+    """Entwurf einer Beschwerde nach Art. 77 DSGVO aus dem eigenen Protokoll (nur Region eu)."""
+    import re
+    p, c = lade_profil(), db()
+    b = c.execute("SELECT email,region FROM broker WHERE name=?", (a.broker,)).fetchone()
+    rows = c.execute("SELECT art,am,frist,inhalt_hash,antwort FROM log WHERE broker=? ORDER BY id", (a.broker,)).fetchall()
+    if not b or not rows: sys.exit("Keine Einträge für diesen Broker.")
+    if b[1] != "eu": sys.exit("Der Entwurf gilt nur für Broker der Region eu (DSGVO).")
+    letzter = c.execute("SELECT kette FROM log WHERE broker=? AND kette IS NOT NULL ORDER BY id DESC LIMIT 1", (a.broker,)).fetchone()
+    tab = "\n".join(f"| {am} | {ARTEN.get(art, art)} | {frist} | `{(h or '-')[:16]}` |" for art, am, frist, h, _ in rows)
+    antworten = [r[4] for r in rows if r[4]]
+    antwort = (f"Eine Antwort ging am {antworten[0]} ein." if antworten
+               else "Eine Antwort oder Bestätigung liegt mir bis heute nicht vor.")
+    heute = date.today().isoformat()
+    text = f"""# Beschwerde nach Art. 77 DSGVO (Entwurf)
+
+An: [zuständige Aufsichtsbehörde eintragen]
+
+Beschwerdeführer: {p["name"]}
+Beschwerdegegner: {a.broker} ({b[0]})
+Datum: {heute}
+
+## Sachverhalt
+
+Ich habe {a.broker} schriftlich per E-Mail aufgefordert, meine personenbezogenen Daten zu bearbeiten
+(siehe Verlauf). Die Frist von einem Monat nach Art. 12 Abs. 3 DSGVO ist abgelaufen.
+{antwort}
+
+## Verlauf aus meinem Protokoll
+
+| Datum | Vorgang | Frist | Prüfsumme des Schreibens (SHA-256, gekürzt) |
+|---|---|---|---|
+{tab}
+
+Das Protokoll wird als Hash-Kette geführt. Letzter Kettenwert: `{letzter[0] if letzter else '-'}`.
+Auf Wunsch lege ich die Schreiben im Wortlaut vor; ihre Prüfsummen stimmen mit der Tabelle überein.
+
+## Bitte
+
+Ich bitte die Behörde zu prüfen, ob {a.broker} seine Pflichten nach Art. 12, 15 und 17 DSGVO erfüllt hat,
+und mich über das Ergebnis zu informieren.
+
+Hinweis: Dies ist ein automatisch erzeugter Entwurf. Bitte alle Angaben vor dem Absenden prüfen.
+"""
+    ziel = a.ausgabe or "beschwerde-" + re.sub(r"\W+", "-", a.broker).strip("-") + ".md"
+    Path(ziel).write_text(text, encoding="utf-8")
+    print("Geschrieben:", ziel)
+
 def cmd_status(a):
     c = db(); heute = date.today().isoformat()
     tot = c.execute("SELECT COUNT(*) FROM broker").fetchone()[0]
@@ -259,7 +336,7 @@ def cmd_nachfassen(a):
                 srv.starttls(context=ssl.create_default_context()); srv.login(s["user"], pw)
                 m = EmailMessage(); m["From"] = p["daten"]["E-Mail"]; m["To"] = mail
                 m["Subject"] = subj; m.set_content(body); srv.send_message(m)
-            c.execute("INSERT INTO log(broker,art,am,frist) VALUES(?,?,?,?)", (n, "nachfassen", heute, heute))
+            protokolliere(c, n, "nachfassen", heute, heute, subj, body)
             c.commit(); time.sleep(a.pause)
 
 def cmd_export(a):
@@ -309,6 +386,9 @@ def main():
     s.add_argument("--spalte-name"); s.add_argument("--spalte-email")
     s.add_argument("--quelle", default="https://cppa.ca.gov/data_broker_registry")
     s.set_defaults(f=cmd_register)
+    sp.add_parser("pruefkette").set_defaults(f=cmd_pruefkette)
+    s = sp.add_parser("beschwerde"); s.add_argument("broker"); s.add_argument("--ausgabe")
+    s.set_defaults(f=cmd_beschwerde)
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
     s.add_argument("--pause", type=float, default=5); s.set_defaults(f=cmd_nachfassen)
     s = sp.add_parser("antworten"); s.add_argument("--imap", required=True); s.set_defaults(f=cmd_antworten)
