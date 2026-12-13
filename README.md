@@ -89,6 +89,7 @@ cd go && go build -o schlussstrich .
 | `senden` | Probelauf; mit `--echt` wird gesendet, `--limit N` begrenzt |
 | `export` | HTML-Seite mit mailto-Links erzeugen |
 | `status` | Überblick: gesendet, beantwortet, überfällig |
+| `pruefen` | Broker ohne Quellenangabe auflisten (`import --streng` überspringt sie) |
 | `nachfassen` | Erinnerung an Broker mit abgelaufener Frist |
 | `antworten --imap HOST` | Postfach prüfen und Antworten markieren |
 
@@ -118,7 +119,7 @@ Broker-Liste als CSV: `name,email,region,sprache`.
 Ehrlich gesagt, was dieses Projekt noch nicht kann:
 
 - **Das Repository enthält nur Beispiel-Broker.** Echte Adressen musst du selbst aus offiziellen Registern eintragen, etwa dem Register der kalifornischen Datenschutzbehörde.
-- Es gibt noch keine automatische Aktualisierung der Broker-Liste.
+- Es gibt noch keine automatische Aktualisierung der Broker-Liste. Echtes Senden geht nur an Broker mit Quellenangabe (Spalte `quelle`).
 - Es gibt keine automatische Auswertung von Antworten wie "bitte Ausweis senden". Das erkennst du selbst.
 - Du bist für die Briefe verantwortlich, die du verschickst. Lies sie vorher.
 - Schlussstrich ist keine Rechtsberatung.
@@ -150,3 +151,8 @@ The repository ships **example brokers only**. Add real broker addresses from of
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
+
+## Daten
+
+- `daten/broker_dach.csv`: Broker aus Deutschland, Österreich und der Schweiz. Jede Zeile braucht eine Quelle (Link). Noch leer, Beiträge willkommen.
+- `daten/aufsichtsbehoerden.csv`: Aufsichtsbehörden. Für Unternehmen sind meist die Landesbehörden zuständig, nicht der Bund. In Bayern gibt es für Unternehmen eine andere Behörde als für öffentliche Stellen. Bitte immer auf der offiziellen Behördenliste prüfen.

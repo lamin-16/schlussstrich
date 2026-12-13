@@ -59,6 +59,10 @@ def db():
     c = sqlite3.connect(DB)
     c.execute("""CREATE TABLE IF NOT EXISTS broker(
         name TEXT PRIMARY KEY, email TEXT NOT NULL, region TEXT DEFAULT 'eu', sprache TEXT DEFAULT 'de')""")
+    try:
+        c.execute("ALTER TABLE broker ADD COLUMN quelle TEXT")
+    except sqlite3.OperationalError:
+        pass
     c.execute("""CREATE TABLE IF NOT EXISTS log(
         id INTEGER PRIMARY KEY, broker TEXT, art TEXT, am TEXT, frist TEXT, antwort TEXT)""")
     return c
@@ -94,21 +98,24 @@ def cmd_init(a):
     print("Gespeichert:", PROFIL)
 
 def cmd_import(a):
-    c, n = db(), 0
+    c, n, uebersprungen = db(), 0, 0
     src = Path(a.datei)
     rows = json.loads(src.read_text(encoding="utf-8")) if src.suffix == ".json" \
         else list(csv.DictReader(src.open(encoding="utf-8")))
     for r in rows:
         mail = (r.get("email") or "").strip()
         if "@" not in mail: continue
-        c.execute("INSERT OR REPLACE INTO broker VALUES(?,?,?,?)",
-                  (r["name"].strip(), mail, r.get("region", "eu"), r.get("sprache", "de")))
+        quelle = (r.get("quelle") or "").strip()
+        if a.streng and not quelle.startswith("http"):
+            uebersprungen += 1; continue
+        c.execute("INSERT OR REPLACE INTO broker(name,email,region,sprache,quelle) VALUES(?,?,?,?,?)",
+                  (r["name"].strip(), mail, r.get("region", "eu"), r.get("sprache", "de"), quelle))
         n += 1
-    c.commit(); print(f"{n} Broker importiert.")
+    c.commit(); print(f"{n} Broker importiert, {uebersprungen} ohne Quelle übersprungen.")
 
 def offen(c, a):
-    q = "SELECT name,email,region,sprache FROM broker WHERE name NOT IN (SELECT broker FROM log WHERE art='erstanfrage')"
-    rows = [dict(zip(("name", "email", "region", "sprache"), r)) for r in c.execute(q)]
+    q = "SELECT name,email,region,sprache,COALESCE(quelle,'') FROM broker WHERE name NOT IN (SELECT broker FROM log WHERE art='erstanfrage')"
+    rows = [dict(zip(("name", "email", "region", "sprache", "quelle"), r)) for r in c.execute(q)]
     return rows[: a.limit] if a.limit else rows
 
 def cmd_vorschau(a):
@@ -128,6 +135,8 @@ def cmd_senden(a):
         srv = smtplib.SMTP(s["host"], s["port"]); srv.starttls(context=ssl.create_default_context())
         srv.login(s["user"], pw)
     for b in todo:
+        if srv and not b["quelle"].startswith("http"):
+            print("übersprungen (keine Quelle):", b["name"]); continue
         subj, body, frist = brief(p, b)
         if srv:
             m = EmailMessage(); m["From"] = p["daten"]["E-Mail"]; m["To"] = b["email"]
@@ -140,6 +149,14 @@ def cmd_senden(a):
             c.commit(); time.sleep(a.pause)
         print(("gesendet  " if srv else "würde senden ") + b["name"])
     if srv: srv.quit()
+
+def cmd_pruefen(a):
+    c = db()
+    rows = c.execute("SELECT name,email FROM broker WHERE COALESCE(quelle,'') NOT LIKE 'http%'").fetchall()
+    gesamt = c.execute("SELECT COUNT(*) FROM broker").fetchone()[0]
+    for n, m in rows: print(f"keine Quelle: {n} <{m}>")
+    print(f"{gesamt - len(rows)} von {gesamt} Brokern mit Quelle.")
+    sys.exit(1 if rows else 0)
 
 def cmd_status(a):
     c = db(); heute = date.today().isoformat()
@@ -203,12 +220,13 @@ def main():
     ap.add_argument("--version", action="version", version=__version__)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("init").set_defaults(f=cmd_init)
-    s = sp.add_parser("import"); s.add_argument("datei"); s.set_defaults(f=cmd_import)
+    s = sp.add_parser("import"); s.add_argument("datei"); s.add_argument("--streng", action="store_true"); s.set_defaults(f=cmd_import)
     for name, f in (("vorschau", cmd_vorschau), ("senden", cmd_senden), ("export", cmd_export)):
         s = sp.add_parser(name); s.add_argument("--limit", type=int, default=0); s.set_defaults(f=f)
         if name == "senden": s.add_argument("--echt", action="store_true"); s.add_argument("--pause", type=float, default=5)
         if name == "export": s.add_argument("--ausgabe", default="schlussstrich.html")
     sp.add_parser("status").set_defaults(f=cmd_status)
+    sp.add_parser("pruefen").set_defaults(f=cmd_pruefen)
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
     s.add_argument("--pause", type=float, default=5); s.set_defaults(f=cmd_nachfassen)
     s = sp.add_parser("antworten"); s.add_argument("--imap", required=True); s.set_defaults(f=cmd_antworten)
