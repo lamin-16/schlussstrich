@@ -34,6 +34,13 @@ TEXT = {
     "informieren Sie alle Empfänger, an die Sie meine Daten weitergegeben haben. "
     "Ausweisdokumente übermittle ich nicht; die obigen Angaben genügen zur Zuordnung.\n\n"
     "Mit freundlichen Grüßen\n{name}\n"),
+  "auskunft_betreff": "Auskunftsersuchen nach Art. 15 DSGVO – {name}",
+  "auskunft": ("Sehr geehrte Damen und Herren,\n\nnach Art. 15 DSGVO bitte ich um Auskunft, ob {broker} "
+    "personenbezogene Daten über mich verarbeitet. Falls ja, bitte ich um eine Kopie dieser Daten sowie um "
+    "Auskunft über Verarbeitungszwecke, Datenkategorien, Empfänger, Speicherdauer und die Herkunft der Daten.\n\n"
+    "Meine Angaben zur Zuordnung:\n{daten}\nBitte antworten Sie innerhalb eines Monats (Art. 12 Abs. 3 DSGVO). "
+    "Ausweisdokumente übermittle ich nicht; die obigen Angaben genügen zur Zuordnung.\n\n"
+    "Mit freundlichen Grüßen\n{name}\n"),
   "nachfass_betreff": "ERINNERUNG: Löschungsverlangen vom {datum} – {name}",
   "nachfass": ("Sehr geehrte Damen und Herren,\n\nam {datum} habe ich Sie nach {recht} zur Löschung "
     "meiner Daten aufgefordert. Die Frist von {frist} Tagen ist abgelaufen, eine Bestätigung liegt mir nicht vor. "
@@ -46,6 +53,12 @@ TEXT = {
     "data {broker} holds about me, and I object to any further processing, sharing or sale.\n\n"
     "Details to locate my records:\n{daten}\nPlease confirm deletion in writing within {frist} days "
     "and notify every recipient you passed my data to. I will not provide ID documents; "
+    "the details above suffice to identify me.\n\nKind regards\n{name}\n"),
+  "auskunft_betreff": "Access request under Art. 15 GDPR – {name}",
+  "auskunft": ("Dear Sir or Madam,\n\nunder Art. 15 GDPR, please tell me whether {broker} processes personal "
+    "data about me. If so, please send me a copy of that data and information on the purposes, categories, "
+    "recipients, storage period and source of the data.\n\nDetails to locate my records:\n{daten}\n"
+    "Please reply within one month (Art. 12(3) GDPR). I will not provide ID documents; "
     "the details above suffice to identify me.\n\nKind regards\n{name}\n"),
   "nachfass_betreff": "REMINDER: deletion request of {datum} – {name}",
   "nachfass": ("Dear Sir or Madam,\n\non {datum} I asked you to delete my data under {recht}. "
@@ -72,12 +85,14 @@ def lade_profil():
         sys.exit("Kein Profil. Zuerst: schlussstrich init")
     return json.loads(PROFIL.read_text(encoding="utf-8"))
 
-def brief(p, b, nachfass=False, datum=""):
+def brief(p, b, nachfass=False, datum="", auskunft=False):
     sprache = b["sprache"] if b["sprache"] in TEXT else "en"
     t = TEXT[sprache]
     recht, frist = RECHT.get(b["region"], RECHT["xx"])
     daten = "\n".join(f"  - {k}: {v}" for k, v in p["daten"].items() if v)
     f = dict(name=p["name"], broker=b["name"], recht=recht, frist=frist, daten=daten, datum=datum)
+    if auskunft:
+        return t["auskunft_betreff"].format(**f), t["auskunft"].format(**f), 30
     if nachfass:
         return t["nachfass_betreff"].format(**f), t["nachfass"].format(**f), frist
     return t["betreff"].format(**f), t["body"].format(**f), frist
@@ -158,6 +173,36 @@ def cmd_pruefen(a):
     print(f"{gesamt - len(rows)} von {gesamt} Brokern mit Quelle.")
     sys.exit(1 if rows else 0)
 
+def cmd_auskunft(a):
+    """Auskunftsersuchen nach Art. 15 DSGVO (nur Region eu; echtes Senden nur mit Quelle)."""
+    p, c = lade_profil(), db()
+    q = ("SELECT name,email,region,sprache,COALESCE(quelle,'') FROM broker WHERE region='eu' "
+         "AND name NOT IN (SELECT broker FROM log WHERE art='auskunft')")
+    todo = [dict(zip(("name", "email", "region", "sprache", "quelle"), r)) for r in c.execute(q)]
+    if a.limit: todo = todo[: a.limit]
+    print(f"{len(todo)} Auskunftsersuchen {'(Probelauf)' if not a.echt else ''}")
+    srv = None
+    if a.echt:
+        pw = os.environ.get("SCHLUSSSTRICH_SMTP_PASS") or sys.exit("SCHLUSSSTRICH_SMTP_PASS fehlt")
+        s = p["smtp"]
+        srv = smtplib.SMTP(s["host"], s["port"]); srv.starttls(context=ssl.create_default_context())
+        srv.login(s["user"], pw)
+    for b in todo:
+        if srv and not b["quelle"].startswith("http"):
+            print("übersprungen (keine Quelle):", b["name"]); continue
+        subj, body, frist = brief(p, b, auskunft=True)
+        if srv:
+            m = EmailMessage(); m["From"] = p["daten"]["E-Mail"]; m["To"] = b["email"]
+            m["Subject"] = subj; m.set_content(body)
+            try: srv.send_message(m)
+            except Exception as e: print("FEHLER", b["name"], e); continue
+            c.execute("INSERT INTO log(broker,art,am,frist) VALUES(?,?,?,?)",
+                      (b["name"], "auskunft", date.today().isoformat(),
+                       (date.today() + timedelta(days=frist)).isoformat()))
+            c.commit(); time.sleep(a.pause)
+        print(("gesendet  " if srv else "würde senden ") + b["name"])
+    if srv: srv.quit()
+
 def cmd_status(a):
     c = db(); heute = date.today().isoformat()
     tot = c.execute("SELECT COUNT(*) FROM broker").fetchone()[0]
@@ -227,6 +272,9 @@ def main():
         if name == "export": s.add_argument("--ausgabe", default="schlussstrich.html")
     sp.add_parser("status").set_defaults(f=cmd_status)
     sp.add_parser("pruefen").set_defaults(f=cmd_pruefen)
+    s = sp.add_parser("auskunft"); s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--echt", action="store_true"); s.add_argument("--pause", type=float, default=5)
+    s.set_defaults(f=cmd_auskunft)
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
     s.add_argument("--pause", type=float, default=5); s.set_defaults(f=cmd_nachfassen)
     s = sp.add_parser("antworten"); s.add_argument("--imap", required=True); s.set_defaults(f=cmd_antworten)

@@ -90,6 +90,7 @@ cd go && go build -o schlussstrich .
 | `export` | HTML-Seite mit mailto-Links erzeugen |
 | `status` | Überblick: gesendet, beantwortet, überfällig |
 | `pruefen` | Broker ohne Quellenangabe auflisten (`import --streng` überspringt sie) |
+| `auskunft` | Auskunftsersuchen nach Art. 15 DSGVO (nur Region eu, Probelauf ohne `--echt`) |
 | `nachfassen` | Erinnerung an Broker mit abgelaufener Frist |
 | `antworten --imap HOST` | Postfach prüfen und Antworten markieren |
 
@@ -127,9 +128,9 @@ Ehrlich gesagt, was dieses Projekt noch nicht kann:
 ## Roadmap
 
 - [ ] Broker-Liste für Deutschland, Österreich und die Schweiz, mit zuständiger Aufsichtsbehörde je Bundesland
-- [ ] Auskunftsersuchen nach Art. 15 DSGVO vor der Löschung
+- [x] Auskunftsersuchen nach Art. 15 DSGVO vor der Löschung
 - [ ] Automatischer Abruf offizieller Broker-Register
-- [ ] Tests und Continuous Integration
+- [x] Tests und Continuous Integration
 - [ ] Weitere Länder
 
 ## Mitmachen
