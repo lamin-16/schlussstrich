@@ -203,6 +203,36 @@ def cmd_auskunft(a):
         print(("gesendet  " if srv else "würde senden ") + b["name"])
     if srv: srv.quit()
 
+def cmd_register(a):
+    """Importiert die heruntergeladene CSV des kalifornischen Broker-Registers (Download-Knopf auf der Seite)."""
+    import re
+    mailre = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+    c, n = db(), 0
+    with open(a.datei, encoding="utf-8-sig", newline="") as f:
+        rd = csv.DictReader(f)
+        felder = rd.fieldnames or []
+        def finde(wunsch, stichworte):
+            if wunsch: return wunsch
+            for sw in stichworte:
+                for k in felder:
+                    if sw in k.lower(): return k
+        sp_name = finde(a.spalte_name, ["data broker name", "business name", "name"])
+        sp_mail = finde(a.spalte_email, ["request", "privacy", "email"])
+        if sp_name not in felder or sp_mail not in felder:
+            print("Spalten nicht erkannt. Vorhanden:")
+            for k in felder: print(" -", k)
+            sys.exit("Bitte --spalte-name und --spalte-email angeben.")
+        print(f"Spalte Name: {sp_name} | Spalte E-Mail: {sp_mail}")
+        for r in rd:
+            name = (r.get(sp_name) or "").strip()
+            m = mailre.search((r.get(sp_mail) or "").replace(" [at] ", "@").replace("[at]", "@"))
+            if not name or not m: continue
+            cur = c.execute("INSERT OR IGNORE INTO broker(name,email,region,sprache,quelle) VALUES(?,?,?,?,?)",
+                            (name, m.group(0), "us-ca", "en", a.quelle))
+            n += cur.rowcount
+            if n <= 3 and cur.rowcount: print(f"  Beispiel: {name} <{m.group(0)}>")
+    c.commit(); print(f"{n} Broker aus dem Register importiert (Region us-ca, Quelle: {a.quelle}).")
+
 def cmd_status(a):
     c = db(); heute = date.today().isoformat()
     tot = c.execute("SELECT COUNT(*) FROM broker").fetchone()[0]
@@ -275,6 +305,10 @@ def main():
     s = sp.add_parser("auskunft"); s.add_argument("--limit", type=int, default=0)
     s.add_argument("--echt", action="store_true"); s.add_argument("--pause", type=float, default=5)
     s.set_defaults(f=cmd_auskunft)
+    s = sp.add_parser("register"); s.add_argument("datei")
+    s.add_argument("--spalte-name"); s.add_argument("--spalte-email")
+    s.add_argument("--quelle", default="https://cppa.ca.gov/data_broker_registry")
+    s.set_defaults(f=cmd_register)
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
     s.add_argument("--pause", type=float, default=5); s.set_defaults(f=cmd_nachfassen)
     s = sp.add_parser("antworten"); s.add_argument("--imap", required=True); s.set_defaults(f=cmd_antworten)

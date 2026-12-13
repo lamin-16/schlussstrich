@@ -91,6 +91,7 @@ cd go && go build -o schlussstrich .
 | `status` | Überblick: gesendet, beantwortet, überfällig |
 | `pruefen` | Broker ohne Quellenangabe auflisten (`import --streng` überspringt sie) |
 | `auskunft` | Auskunftsersuchen nach Art. 15 DSGVO (nur Region eu, Probelauf ohne `--echt`) |
+| `register DATEI` | Importiert die CSV des kalifornischen Broker-Registers (Region us-ca, Quelle: offizielles Register) |
 | `nachfassen` | Erinnerung an Broker mit abgelaufener Frist |
 | `antworten --imap HOST` | Postfach prüfen und Antworten markieren |
 
@@ -157,3 +158,7 @@ MIT, siehe [LICENSE](LICENSE).
 
 - `daten/broker_dach.csv`: Broker aus Deutschland, Österreich und der Schweiz. Jede Zeile braucht eine Quelle (Link). Noch leer, Beiträge willkommen.
 - `daten/aufsichtsbehoerden.csv`: Aufsichtsbehörden. Für Unternehmen sind meist die Landesbehörden zuständig, nicht der Bund. In Bayern gibt es für Unternehmen eine andere Behörde als für öffentliche Stellen. Bitte immer auf der offiziellen Behördenliste prüfen.
+
+## Hinweis zu Region us-ca
+
+Die Briefe der Region `us-ca` berufen sich auf kalifornisches Recht (CCPA/CPRA). Nutze sie nur, wenn du in Kalifornien lebst. Kalifornier können außerdem den offiziellen Dienst DROP verwenden. Für andere Länder gilt das jeweilige Recht, siehe Tabelle oben.
