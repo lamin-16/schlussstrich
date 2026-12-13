@@ -1,4 +1,4 @@
-import importlib.util, json, os, re, sqlite3, tempfile, unittest
+import gc, importlib.util, json, os, re, shutil, sqlite3, tempfile, unittest
 from argparse import Namespace
 from datetime import date, timedelta
 from pathlib import Path
@@ -21,13 +21,13 @@ PROFIL = {"name": "Max Muster", "daten": {"E-Mail": "max@example.com"},
 
 class Basis(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.home = Path(self.tmp.name)
+        self.home = Path(tempfile.mkdtemp())
         (self.home / "profil.json").write_text(json.dumps(PROFIL), encoding="utf-8")
         self.m = lade(self.home)
 
     def tearDown(self):
-        self.tmp.cleanup()
+        gc.collect()
+        shutil.rmtree(self.home, ignore_errors=True)
 
     def csv(self, zeilen):
         p = self.home / "b.csv"
