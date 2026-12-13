@@ -14,6 +14,22 @@ __version__ = "0.1.0"
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"
 
+# Farben (ANSI). Aus bei NO_COLOR oder wenn die Ausgabe kein Terminal ist.
+GOLD, FETT, DIM = "\033[38;5;178m", "\033[1m", "\033[2m"
+GRUEN, ROT, RESET = "\033[32m", "\033[31m", "\033[0m"
+
+def farbe(text, code):
+    if os.environ.get("NO_COLOR") or not sys.stdout.isatty():
+        return str(text)
+    return f"{code}{text}{RESET}"
+
+def banner():
+    linie = farbe("━" * 30, GOLD)
+    print(linie)
+    print(farbe("SCHLUSSSTRICH", GOLD + FETT) + farbe(f"  v{__version__}", DIM))
+    print(farbe("Löschanfragen an Datenbroker", DIM))
+    print(linie)
+
 # Rechtsgrundlage und gesetzliche Frist (Tage) je Region
 RECHT = {
     "eu":  ("DSGVO/GDPR, Art. 17 (Löschung) und Art. 21 (Widerspruch)", 30),
@@ -316,7 +332,8 @@ def cmd_status(a):
     sent = c.execute("SELECT COUNT(*) FROM log WHERE art='erstanfrage'").fetchone()[0]
     ant = c.execute("SELECT COUNT(*) FROM log WHERE art='erstanfrage' AND antwort IS NOT NULL").fetchone()[0]
     late = c.execute("SELECT COUNT(*) FROM log WHERE art='erstanfrage' AND antwort IS NULL AND frist<?", (heute,)).fetchone()[0]
-    print(f"Broker: {tot} | gesendet: {sent} | beantwortet: {ant} | überfällig: {late}")
+    print(f"Broker: {farbe(tot, GOLD)} | gesendet: {farbe(sent, GOLD)} | beantwortet: {farbe(ant, GRUEN)} | "
+          f"überfällig: {farbe(late, ROT if late else GRUEN)}")
 
 def cmd_nachfassen(a):
     p, c = lade_profil(), db(); heute = date.today().isoformat()
@@ -392,6 +409,10 @@ def main():
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
     s.add_argument("--pause", type=float, default=5); s.set_defaults(f=cmd_nachfassen)
     s = sp.add_parser("antworten"); s.add_argument("--imap", required=True); s.set_defaults(f=cmd_antworten)
+    if len(sys.argv) == 1:
+        banner(); ap.print_help(); return
+    if sys.argv[1] in ("-h", "--help"):
+        banner()
     a = ap.parse_args(); a.f(a)
 
 if __name__ == "__main__":

@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="assets/banner.svg" alt="Schlussstrich" width="100%">
+</p>
+
+<p align="center">
   <img src="assets/logo.png" alt="Schlussstrich" width="260">
 </p>
 
