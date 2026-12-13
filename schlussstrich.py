@@ -101,7 +101,7 @@ def cmd_import(a):
     c, n, uebersprungen = db(), 0, 0
     src = Path(a.datei)
     rows = json.loads(src.read_text(encoding="utf-8")) if src.suffix == ".json" \
-        else list(csv.DictReader(src.open(encoding="utf-8")))
+        else list(csv.DictReader(src.read_text(encoding="utf-8").splitlines()))
     for r in rows:
         mail = (r.get("email") or "").strip()
         if "@" not in mail: continue

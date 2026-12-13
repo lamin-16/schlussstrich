@@ -28,7 +28,7 @@ type Profil struct {
 }
 
 type Broker struct {
-	Name, Email, Region, Sprache string
+	Name, Email, Region, Sprache, Quelle string
 }
 
 type Eintrag struct {
@@ -181,6 +181,9 @@ func importiere(datei string) {
 		if len(r) > 3 && r[3] != "" {
 			b.Sprache = r[3]
 		}
+		if len(r) > 4 {
+			b.Quelle = strings.TrimSpace(r[4])
+		}
 		z.Broker = append(z.Broker, b)
 		vorhanden[b.Name] = true
 		n++
@@ -201,6 +204,10 @@ func senden(echt bool, limit int) {
 		betreff, text, frist := brief(p, b)
 		if !echt {
 			fmt.Println("würde senden:", b.Name)
+			continue
+		}
+		if !strings.HasPrefix(b.Quelle, "http") {
+			fmt.Println("übersprungen (keine Quelle):", b.Name)
 			continue
 		}
 		msg := "From: " + p.Daten["E-Mail"] + "\r\nTo: " + b.Email +
