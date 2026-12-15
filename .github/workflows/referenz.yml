@@ -1,0 +1,68 @@
+name: Referenz-Prüfer
+
+on:
+  push:
+    paths: ["referenz/**", ".github/workflows/referenz.yml"]
+  pull_request:
+    paths: ["referenz/**", ".github/workflows/referenz.yml"]
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash referenz/pruefen.sh python3 referenz/python/pruefkette.py
+
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - run: go build -o referenz/go/pruefkette referenz/go/pruefkette.go
+      - run: bash referenz/pruefen.sh ./referenz/go/pruefkette
+
+  zig:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v1
+        with:
+          version: 0.13.0
+      - run: zig build-exe referenz/zig/pruefkette.zig -O ReleaseSafe -femit-bin=referenz/zig/pruefkette
+      - run: bash referenz/pruefen.sh ./referenz/zig/pruefkette
+
+  d:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ldc
+      - run: ldc2 referenz/d/pruefkette.d -of=referenz/d/pruefkette
+      - run: bash referenz/pruefen.sh ./referenz/d/pruefkette
+
+  crystal:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v1
+      - run: crystal build referenz/crystal/pruefkette.cr -o referenz/crystal/pruefkette
+      - run: bash referenz/pruefen.sh ./referenz/crystal/pruefkette
+
+  v:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone --depth 1 https://github.com/vlang/v /tmp/vlang
+          make -C /tmp/vlang
+          /tmp/vlang/v -o referenz/v/pruefkette referenz/v/pruefkette.v
+      - run: bash referenz/pruefen.sh ./referenz/v/pruefkette
+
+  ada:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gnat
+      - run: cd referenz/ada && gnatmake pruefkette.adb
+      - run: bash referenz/pruefen.sh ./referenz/ada/pruefkette

@@ -98,6 +98,7 @@ cd go && go build -o schlussstrich .
 | `auskunft` | Auskunftsersuchen nach Art. 15 DSGVO (nur Region eu, Probelauf ohne `--echt`) |
 | `register DATEI` | Importiert die CSV des kalifornischen Broker-Registers (Region us-ca, Quelle: offizielles Register) |
 | `pruefkette` | Prüft per Hash-Kette, ob der Verlauf unverändert ist |
+| `kettenexport DATEI` | Schreibt die Hash-Kette als Textdatei für die unabhängigen Prüfer in `referenz/` |
 | `beschwerde BROKER` | Entwurf einer Beschwerde nach Art. 77 DSGVO aus dem Protokoll (nur Region eu) |
 | `nachfassen` | Erinnerung an Broker mit abgelaufener Frist |
 | `antworten --imap HOST` | Postfach prüfen und Antworten markieren |
@@ -157,6 +158,10 @@ Bitte keine Adressen ohne Quelle.
 Schlussstrich sends legal deletion and opt-out requests to data brokers from your own mailbox, tracks statutory deadlines in a local SQLite database, and chases brokers that stay silent. One Python file with no dependencies, plus a Go port. Letters in German and English. Everything stays on your machine.
 
 The repository ships **example brokers only**. Add real broker addresses from official registries yourself. It is not legal advice.
+
+## Unabhängige Prüfer
+
+`schlussstrich kettenexport kette.tsv` schreibt die Hash-Kette deines Protokolls in eine Textdatei. Im Ordner `referenz/` liegen kleine, unabhängige Programme in mehreren Sprachen, die diese Datei prüfen. So musst du nicht dem Hauptprogramm vertrauen, wenn du deine Beweise kontrollierst. Alle folgen derselben Vorschrift (`referenz/README.md`) und laufen gegen dieselben Testdaten. Welche Prüfer gerade fehlerfrei übersetzen und bestehen, zeigt der Workflow „Referenz-Prüfer“ im Reiter Actions.
 
 ## Installation mit pip
 

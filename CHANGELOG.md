@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.0
+
+- Neuer Befehl `kettenexport`: schreibt die Hash-Kette als Textdatei
+- Ordner `referenz/` mit unabhängigen Prüfern für diese Datei (Python, Go, Zig, D, Crystal, V, Ada), gemeinsamer Vorschrift und Testdaten
+- Eigener Workflow „Referenz-Prüfer“, der jeden Prüfer übersetzt und gegen die Testdaten laufen lässt
+
 ## 0.3.1
 
 - Sicherheit: Beim echten Senden (`senden --echt`, `auskunft --echt`) werden ohne `--limit` höchstens 20 Briefe pro Lauf gesendet. Frühere Versionen sendeten ohne Limit an alle offenen Broker

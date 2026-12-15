@@ -10,3 +10,6 @@ beschwerde-*.md
 verlauf.db
 profil.json
 zustand.json
+referenz/*/pruefkette
+referenz/*/*.o
+referenz/*/*.ali

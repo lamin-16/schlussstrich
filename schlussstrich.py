@@ -12,7 +12,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from urllib.parse import quote
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 LIMIT_ECHT = 20  # Obergrenze pro Lauf beim echten Senden, wenn kein --limit angegeben ist
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"
@@ -335,6 +335,18 @@ Hinweis: Dies ist ein automatisch erzeugter Entwurf. Bitte alle Angaben vor dem 
     Path(ziel).write_text(text, encoding="utf-8")
     print("Geschrieben:", ziel)
 
+def cmd_kettenexport(a):
+    """Schreibt die Hash-Kette als TSV-Datei, damit unabhängige Prüfer (Ordner referenz/) sie kontrollieren können."""
+    c = db()
+    rows = c.execute("SELECT broker,art,am,frist,inhalt_hash,kette FROM log WHERE kette IS NOT NULL ORDER BY id").fetchall()
+    for r in rows:
+        if any(("\t" in str(x)) or ("\n" in str(x)) or ("\r" in str(x)) for x in r):
+            sys.exit("Ein Feld enthält Tab oder Zeilenumbruch, Export nicht möglich.")
+    with open(a.datei, "w", encoding="utf-8", newline="") as f:
+        for r in rows:
+            f.write("\t".join(str(x) for x in r) + "\n")
+    print(f"{len(rows)} Einträge nach {a.datei} geschrieben.")
+
 def cmd_status(a):
     c = db(); heute = date.today().isoformat()
     tot = c.execute("SELECT COUNT(*) FROM broker").fetchone()[0]
@@ -413,6 +425,7 @@ def main():
     s.add_argument("--quelle", default="https://cppa.ca.gov/data_broker_registry")
     s.set_defaults(f=cmd_register)
     sp.add_parser("pruefkette").set_defaults(f=cmd_pruefkette)
+    s = sp.add_parser("kettenexport"); s.add_argument("datei"); s.set_defaults(f=cmd_kettenexport)
     s = sp.add_parser("beschwerde"); s.add_argument("broker"); s.add_argument("--ausgabe")
     s.set_defaults(f=cmd_beschwerde)
     s = sp.add_parser("nachfassen"); s.add_argument("--echt", action="store_true")
