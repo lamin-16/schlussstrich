@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lamin-16
 import contextlib, io, os
 from unittest import mock
 

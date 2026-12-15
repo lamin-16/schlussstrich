@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lamin-16
 # Schlussstrich installieren. Optional: --cron richtet einen wöchentlichen Lauf ein.
 set -euo pipefail
 

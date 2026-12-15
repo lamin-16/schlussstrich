@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: MIT
+-- Copyright (c) 2026 lamin-16
 -- Schlussstrich: Schema des lokalen Verlaufs (SQLite)
 CREATE TABLE IF NOT EXISTS broker (
     name    TEXT PRIMARY KEY,

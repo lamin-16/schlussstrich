@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 lamin-16
+
 // Schlussstrich (Go-Version): Löschanfragen an Datenbroker, eine Datei, nur Standardbibliothek.
 // Nutzt dasselbe Profil wie die Python-Version: ~/.schlussstrich/profil.json
 package main

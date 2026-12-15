@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lamin-16
 import gc, importlib.util, json, os, re, shutil, sqlite3, tempfile, unittest
 from argparse import Namespace
 from datetime import date, timedelta

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lamin-16
 """Schlussstrich - Löschanfragen an Datenbroker, lokal und ohne Abhängigkeiten.
 
 Alles bleibt auf deinem Rechner: Profil, Broker-Liste, Verlauf (SQLite).
@@ -10,7 +12,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from urllib.parse import quote
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"
 

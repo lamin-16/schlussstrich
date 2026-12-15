@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 lamin-16
 from argparse import Namespace
 
 from test_schlussstrich import Basis

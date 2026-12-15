@@ -1,3 +1,5 @@
+-- SPDX-License-Identifier: MIT
+-- Copyright (c) 2026 lamin-16
 -- Nützliche Abfragen: sqlite3 ~/.schlussstrich/verlauf.db < sql/abfragen.sql
 
 -- Überfällige Anfragen (Frist vorbei, keine Antwort)
