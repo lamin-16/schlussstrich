@@ -42,5 +42,5 @@
   <!-- Lineal -->
   <rect x="64" y="262" width="1152" height="12" fill="url(#ticks)"/>
   <path d="M64 262H1216" stroke="#c9a227" stroke-opacity="0.55"/>
-  <text x="1216" y="302" text-anchor="end" font-family="monospace" font-size="14" fill="#6f6f72">Python · Go · SQL · MIT</text>
+  <text x="1216" y="302" text-anchor="end" font-family="monospace" font-size="14" fill="#6f6f72">Python · Go · SQL · Apache-2.0</text>
 </svg>

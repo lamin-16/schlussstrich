@@ -1,4 +1,4 @@
--- SPDX-License-Identifier: MIT
+-- SPDX-License-Identifier: Apache-2.0
 -- Copyright (c) 2026 lamin-16
 -- Nützliche Abfragen: sqlite3 ~/.schlussstrich/verlauf.db < sql/abfragen.sql
 

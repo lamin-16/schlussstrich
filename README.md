@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-C9A227?style=flat-square">
+  <img alt="Lizenz Apache-2.0" src="https://img.shields.io/badge/Lizenz-Apache--2.0-C9A227?style=flat-square">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-C9A227?style=flat-square">
   <img alt="Go 1.21+" src="https://img.shields.io/badge/Go-1.21%2B-C9A227?style=flat-square">
   <img alt="Keine Abhängigkeiten" src="https://img.shields.io/badge/Abh%C3%A4ngigkeiten-keine-C9A227?style=flat-square">
@@ -157,9 +157,18 @@ Schlussstrich sends legal deletion and opt-out requests to data brokers from you
 
 The repository ships **example brokers only**. Add real broker addresses from official registries yourself. It is not legal advice.
 
+## Installation mit pip
+
+Aus einem Klon des Repositories:
+
+    pip install .
+    schlussstrich --version
+
+Es ist noch nichts auf PyPI veröffentlicht.
+
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE).
+Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE).
 
 ## Daten
 

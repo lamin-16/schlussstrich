@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 lamin-16
 import gc, importlib.util, json, os, re, shutil, sqlite3, tempfile, unittest
 from argparse import Namespace

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "schlussstrich"
+version = "0.3.0"
+description = "Löschanfragen an Datenbroker: lokal, ohne Abhängigkeiten"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+authors = [{name = "lamin-16"}]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+
+[project.urls]
+Homepage = "https://github.com/lamin-16/schlussstrich"
+
+[project.scripts]
+schlussstrich = "schlussstrich:main"
+
+[tool.setuptools]
+py-modules = ["schlussstrich"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 lamin-16
 """Schlussstrich - Löschanfragen an Datenbroker, lokal und ohne Abhängigkeiten.
 
@@ -12,7 +12,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from urllib.parse import quote
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"
 

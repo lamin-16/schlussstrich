@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.0
+
+- Lizenzwechsel von MIT zu Apache-2.0 (mit NOTICE-Datei). Bereits veröffentlichte Versionen 0.1.0 und 0.2.0 blieben unter MIT, wer sie erhalten hat, darf sie weiter so nutzen
+- Installation mit `pip install .` (pyproject.toml)
+- SECURITY.md, Pull-Request-Vorlage, Dependabot für GitHub Actions
+- Tests für Lizenz und Paketdaten
+
 ## 0.2.0
 
 - Quellenpflicht für Broker (Spalte `quelle`, `import --streng`, `pruefen`); echtes Senden nur an Broker mit Quelle

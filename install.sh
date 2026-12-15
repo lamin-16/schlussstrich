@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 lamin-16
 # Schlussstrich installieren. Optional: --cron richtet einen wöchentlichen Lauf ein.
 set -euo pipefail
