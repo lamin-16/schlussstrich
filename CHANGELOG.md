@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.1
+
+- Sicherheit: Beim echten Senden (`senden --echt`, `auskunft --echt`) werden ohne `--limit` höchstens 20 Briefe pro Lauf gesendet. Frühere Versionen sendeten ohne Limit an alle offenen Broker
+- `.gitignore` schützt lokale Dateien mit persönlichen Daten (Beschwerdeentwürfe, Verlaufsdatenbank, Profil)
+
 ## 0.3.0
 
 - Lizenzwechsel von MIT zu Apache-2.0 (mit NOTICE-Datei). Bereits veröffentlichte Versionen 0.1.0 und 0.2.0 blieben unter MIT, wer sie erhalten hat, darf sie weiter so nutzen

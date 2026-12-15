@@ -122,6 +122,7 @@ Broker-Liste als CSV: `name,email,region,sprache`.
 - Die Briefe enthalten nur, was du im Profil einträgst. Telefon, Adresse und Geburtsjahr sind freiwillig.
 - Ausweisdokumente werden nie gesendet.
 - Probelauf ist Standard. Echt gesendet wird nur mit `--echt`.
+- Ohne `--limit` werden pro Lauf höchstens 20 Briefe gesendet.
 
 ## Grenzen
 

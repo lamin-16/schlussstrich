@@ -6,3 +6,7 @@ go/schlussstrich
 build/
 dist/
 *.egg-info/
+beschwerde-*.md
+verlauf.db
+profil.json
+zustand.json

@@ -12,7 +12,8 @@ from email.message import EmailMessage
 from pathlib import Path
 from urllib.parse import quote
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
+LIMIT_ECHT = 20  # Obergrenze pro Lauf beim echten Senden, wenn kein --limit angegeben ist
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"
 
@@ -176,6 +177,9 @@ def cmd_vorschau(a):
 
 def cmd_senden(a):
     p, c = lade_profil(), db()
+    if a.echt and a.limit is None:
+        a.limit = LIMIT_ECHT
+        print(f"Hinweis: ohne --limit werden pro Lauf höchstens {LIMIT_ECHT} Briefe gesendet.")
     todo = offen(c, a)
     print(f"{len(todo)} Anfragen {'(Probelauf)' if not a.echt else ''}")
     srv = None
@@ -213,6 +217,9 @@ def cmd_auskunft(a):
     q = ("SELECT name,email,region,sprache,COALESCE(quelle,'') FROM broker WHERE region='eu' "
          "AND name NOT IN (SELECT broker FROM log WHERE art='auskunft')")
     todo = [dict(zip(("name", "email", "region", "sprache", "quelle"), r)) for r in c.execute(q)]
+    if a.echt and a.limit is None:
+        a.limit = LIMIT_ECHT
+        print(f"Hinweis: ohne --limit werden pro Lauf höchstens {LIMIT_ECHT} Briefe gesendet.")
     if a.limit: todo = todo[: a.limit]
     print(f"{len(todo)} Auskunftsersuchen {'(Probelauf)' if not a.echt else ''}")
     srv = None
@@ -393,12 +400,12 @@ def main():
     sp.add_parser("init").set_defaults(f=cmd_init)
     s = sp.add_parser("import"); s.add_argument("datei"); s.add_argument("--streng", action="store_true"); s.set_defaults(f=cmd_import)
     for name, f in (("vorschau", cmd_vorschau), ("senden", cmd_senden), ("export", cmd_export)):
-        s = sp.add_parser(name); s.add_argument("--limit", type=int, default=0); s.set_defaults(f=f)
+        s = sp.add_parser(name); s.add_argument("--limit", type=int, default=None); s.set_defaults(f=f)
         if name == "senden": s.add_argument("--echt", action="store_true"); s.add_argument("--pause", type=float, default=5)
         if name == "export": s.add_argument("--ausgabe", default="schlussstrich.html")
     sp.add_parser("status").set_defaults(f=cmd_status)
     sp.add_parser("pruefen").set_defaults(f=cmd_pruefen)
-    s = sp.add_parser("auskunft"); s.add_argument("--limit", type=int, default=0)
+    s = sp.add_parser("auskunft"); s.add_argument("--limit", type=int, default=None)
     s.add_argument("--echt", action="store_true"); s.add_argument("--pause", type=float, default=5)
     s.set_defaults(f=cmd_auskunft)
     s = sp.add_parser("register"); s.add_argument("datei")
