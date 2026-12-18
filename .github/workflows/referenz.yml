@@ -10,13 +10,13 @@ jobs:
   python:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash referenz/pruefen.sh python3 referenz/python/pruefkette.py
 
   go:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version: "1.21"
@@ -26,7 +26,7 @@ jobs:
   zig:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: mlugg/setup-zig@v1
         with:
           version: 0.13.0
@@ -36,7 +36,7 @@ jobs:
   d:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ldc
       - run: ldc2 referenz/d/pruefkette.d -of=referenz/d/pruefkette
       - run: bash referenz/pruefen.sh ./referenz/d/pruefkette
@@ -44,7 +44,7 @@ jobs:
   crystal:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: crystal-lang/install-crystal@v1
       - run: crystal build referenz/crystal/pruefkette.cr -o referenz/crystal/pruefkette
       - run: bash referenz/pruefen.sh ./referenz/crystal/pruefkette
@@ -52,7 +52,7 @@ jobs:
   v:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           git clone --depth 1 https://github.com/vlang/v /tmp/vlang
           make -C /tmp/vlang
@@ -62,7 +62,7 @@ jobs:
   ada:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y gnat
       - run: cd referenz/ada && gnatmake pruefkette.adb
       - run: bash referenz/pruefen.sh ./referenz/ada/pruefkette
@@ -70,7 +70,7 @@ jobs:
   nim:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y nim
       - run: nim c -d:release --hints:off -o:referenz/nim/pruefkette referenz/nim/pruefkette.nim
       - run: bash referenz/pruefen.sh ./referenz/nim/pruefkette
@@ -78,7 +78,7 @@ jobs:
   ocaml:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ocaml
       - run: ocamlopt -o referenz/ocaml/pruefkette referenz/ocaml/pruefkette.ml
       - run: bash referenz/pruefen.sh ./referenz/ocaml/pruefkette
@@ -86,7 +86,7 @@ jobs:
   haskell:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ghc
       - run: ghc -O0 -outputdir /tmp/hs-build -o referenz/haskell/pruefkette referenz/haskell/Pruefkette.hs
       - run: bash referenz/pruefen.sh ./referenz/haskell/pruefkette
@@ -94,7 +94,7 @@ jobs:
   chapel:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           docker run --rm -v "$PWD":/work -w /work chapel/chapel:latest bash -c \
             "chpl referenz/chapel/pruefkette.chpl -o referenz/chapel/pruefkette && bash referenz/pruefen.sh ./referenz/chapel/pruefkette"
