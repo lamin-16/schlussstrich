@@ -12,7 +12,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from urllib.parse import quote
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 LIMIT_ECHT = 20  # Obergrenze pro Lauf beim echten Senden, wenn kein --limit angegeben ist
 HOME = Path(os.environ.get("SCHLUSSSTRICH_HOME", Path.home() / ".schlussstrich"))
 PROFIL, DB = HOME / "profil.json", HOME / "verlauf.db"

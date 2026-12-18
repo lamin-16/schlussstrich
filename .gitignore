@@ -13,3 +13,5 @@ zustand.json
 referenz/*/pruefkette
 referenz/*/*.o
 referenz/*/*.ali
+referenz/*/*.hi
+referenz/*/*.cm*

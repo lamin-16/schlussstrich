@@ -66,3 +66,35 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y gnat
       - run: cd referenz/ada && gnatmake pruefkette.adb
       - run: bash referenz/pruefen.sh ./referenz/ada/pruefkette
+
+  nim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y nim
+      - run: nim c -d:release --hints:off -o:referenz/nim/pruefkette referenz/nim/pruefkette.nim
+      - run: bash referenz/pruefen.sh ./referenz/nim/pruefkette
+
+  ocaml:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ocaml
+      - run: ocamlopt -o referenz/ocaml/pruefkette referenz/ocaml/pruefkette.ml
+      - run: bash referenz/pruefen.sh ./referenz/ocaml/pruefkette
+
+  haskell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ghc
+      - run: ghc -O0 -outputdir /tmp/hs-build -o referenz/haskell/pruefkette referenz/haskell/Pruefkette.hs
+      - run: bash referenz/pruefen.sh ./referenz/haskell/pruefkette
+
+  chapel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm -v "$PWD":/work -w /work chapel/chapel:latest bash -c \
+            "chpl referenz/chapel/pruefkette.chpl -o referenz/chapel/pruefkette && bash referenz/pruefen.sh ./referenz/chapel/pruefkette"

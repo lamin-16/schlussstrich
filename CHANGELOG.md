@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.1
+
+- Vier weitere unabhängige Prüfer in `referenz/`: Nim, OCaml, Haskell, Chapel (mit eigenem SHA-256, da deren Standardbibliothek keines enthält)
+
 ## 0.4.0
 
 - Neuer Befehl `kettenexport`: schreibt die Hash-Kette als Textdatei

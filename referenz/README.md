@@ -40,5 +40,9 @@ Zum Beispiel `bash referenz/pruefen.sh python3 referenz/python/pruefkette.py`. D
 | Crystal | `crystal build referenz/crystal/pruefkette.cr -o referenz/crystal/pruefkette` | |
 | V | `v -o referenz/v/pruefkette referenz/v/pruefkette.v` | |
 | Ada | `cd referenz/ada && gnatmake pruefkette.adb` | nutzt `GNAT.SHA256`, also nur mit GNAT |
+| Nim | `nim c -d:release -o:referenz/nim/pruefkette referenz/nim/pruefkette.nim` | eigenes SHA-256, da die Standardbibliothek keines enthält |
+| OCaml | `ocamlopt -o referenz/ocaml/pruefkette referenz/ocaml/pruefkette.ml` | eigenes SHA-256 |
+| Haskell | `ghc -O0 -o referenz/haskell/pruefkette referenz/haskell/Pruefkette.hs` | eigenes SHA-256 |
+| Chapel | `chpl referenz/chapel/pruefkette.chpl -o referenz/chapel/pruefkette` | eigenes SHA-256; CI nutzt das Docker-Image `chapel/chapel` |
 
 Welche Prüfer aktuell fehlerfrei übersetzen und die Testdaten bestehen, zeigt der Workflow „Referenz-Prüfer“ im Reiter Actions.

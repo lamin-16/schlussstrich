@@ -11,7 +11,7 @@ class Lizenzkopf(unittest.TestCase):
     def test_jede_quelldatei_hat_lizenzkopf(self):
         fehlt = []
         for p in sorted(ROOT.rglob("*")):
-            if ".git" in p.parts or not p.is_file() or p.suffix not in {".py", ".go", ".sh", ".sql", ".zig", ".d", ".cr", ".v", ".adb"}:
+            if ".git" in p.parts or not p.is_file() or p.suffix not in {".py", ".go", ".sh", ".sql", ".zig", ".d", ".cr", ".v", ".adb", ".nim", ".ml", ".hs", ".chpl"}:
                 continue
             if KENNUNG not in p.read_text(encoding="utf-8")[:300]:
                 fehlt.append(str(p.relative_to(ROOT)))
